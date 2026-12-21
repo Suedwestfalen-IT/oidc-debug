@@ -113,3 +113,29 @@ export async function resolveIssuer(input: string): Promise<ResolveResult> {
     'Erreichbarkeit/CORS-Einstellungen des Providers prüfen.',
   );
 }
+
+export interface UrlConfig {
+  issuer: string;   // leer = nicht übergeben
+  clientId: string; // leer = nicht übergeben
+}
+
+/**
+ * Liest `?issuer=…&client_id=…` aus der aktuellen URL. Liefert null, wenn
+ * keiner der beiden Parameter gesetzt ist. Damit lässt sich ein Link
+ * verschicken, der die App direkt für einen Provider/Client konfiguriert.
+ */
+export function readConfigFromUrl(): UrlConfig | null {
+  const params = new URLSearchParams(location.search);
+  const issuer = params.get('issuer')?.trim() ?? '';
+  const clientId = params.get('client_id')?.trim() ?? '';
+  if (!issuer && !clientId) return null;
+  return { issuer, clientId };
+}
+
+/** Entfernt issuer/client_id aus der Adresszeile, andere Parameter bleiben. */
+export function stripConfigFromUrl(): void {
+  const url = new URL(location.href);
+  url.searchParams.delete('issuer');
+  url.searchParams.delete('client_id');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}

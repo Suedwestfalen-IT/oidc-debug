@@ -20,6 +20,24 @@ funktioniert für jeden beliebigen Provider – die Person, die die Seite öffne
 konfiguriert ihren eigenen Provider direkt im Browser, ganz ohne Zugriff auf
 Server oder Deployment.
 
+### Vorkonfiguration per Link
+
+Issuer und Client-ID lassen sich auch als GET-Parameter übergeben, z. B.:
+
+```
+http://localhost:9055/?issuer=https://sso.example.org/realms/myrealm&client_id=dashboard
+```
+
+- `issuer`: Issuer- oder Discovery-URL (wie im Formular; idealerweise URL-kodiert)
+- `client_id`: Client-ID
+
+Beide Parameter sind optional. Die Werte werden wie im Formular über das
+Discovery-Dokument geprüft, im `localStorage` gespeichert und aus der
+Adresszeile entfernt. Ist der Issuer nicht erreichbar, öffnet sich das
+Einstellungsformular vorbefüllt mit der Fehlermeldung. Eine bestehende
+Anmeldung gilt nur für die bisherige Kombination aus Issuer und Client-ID;
+nach einem Wechsel ist ein neuer Login nötig.
+
 ## Warum kein Backend?
 
 Der OIDC-Client dieser App ist ein **Public Client** (kein Client-Secret,
@@ -54,7 +72,7 @@ für autorisierte Backend-Zugriffe bleibt serverseitige Tokenprüfung Pflicht.
 ## Architektur
 
 ```
-frontend/   Svelte 4 + Vite + Bootstrap, oidc-client-ts, jose
+frontend/   Svelte 5 + Vite + Bootstrap, oidc-client-ts, jose
 ```
 
 Kein Server-Anteil, keine Build-Zeit-Konfiguration. Alle drei "Sichten" auf

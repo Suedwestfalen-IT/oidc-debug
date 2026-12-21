@@ -11,7 +11,7 @@
     <table class="table table-sm table-hover mb-0" style="font-size:.8rem">
       <tbody>
         {#each Object.entries(claims) as [key, value]}
-          <tr class:table-warning={key === 'acr'}>
+          <tr class={{ 'table-warning': key === 'acr' }}>
             <td class="text-muted font-monospace" style="width:200px">{key}</td>
             <td class="font-monospace text-break">
               {fmt(value)}
