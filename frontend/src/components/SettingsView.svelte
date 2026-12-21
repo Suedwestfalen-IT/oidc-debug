@@ -1,15 +1,21 @@
 <script>
+  import { untrack } from 'svelte';
   import { settings, isConfigured, clearSettings, resolveIssuer } from '../lib/settings.ts';
   import { logout } from '../lib/oidc.ts';
 
-  let { onSaved = () => {}, embedded = false } = $props(); // embedded: true = im Navbar-Dropdown/Modal, false = eigener Vollbild-Screen
+  // embedded: true = im Navbar-Dropdown/Modal, false = eigener Vollbild-Screen
+  // prefill: { issuer, clientId, error } aus URL-Parametern, die nicht übernommen werden konnten
+  let { onSaved = () => {}, embedded = false, prefill = null } = $props();
 
-  let issuer = $state($settings.issuer);
-  let clientId = $state($settings.clientId);
+  // Startwerte nur einmal übernehmen, danach gehört das Formular dem Nutzer.
+  const initial = untrack(() => prefill);
+
+  let issuer = $state(initial?.issuer ?? $settings.issuer);
+  let clientId = $state(initial?.clientId ?? $settings.clientId);
   let extraScopes = $state($settings.extraScopes);
   let confirmClear = $state(false);
   let checking = $state(false);
-  let error = $state('');
+  let error = $state(initial?.error ?? '');
   let fallbackNote = $state('');
 
   let valid = $derived(issuer.trim().length > 0);

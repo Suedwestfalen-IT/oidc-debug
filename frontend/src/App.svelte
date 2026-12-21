@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { getUserManager, currentUser } from './lib/oidc.ts';
-  import { settings, isConfigured } from './lib/settings.ts';
+  import { settings, isConfigured, readConfigFromUrl, stripConfigFromUrl, resolveIssuer } from './lib/settings.ts';
   import LoginScreen from './components/LoginScreen.svelte';
   import SettingsView from './components/SettingsView.svelte';
   import Navbar from './components/Navbar.svelte';
@@ -10,8 +10,35 @@
 
   let view = $state('loading');                       // loading | setup | login | app
   let showSettings = $state(false);                   // Zahnrad-Overlay, wenn bereits eingeloggt
+  let prefill = $state(null);                         // Werte aus der URL, wenn sie nicht übernommen werden konnten
+
+  // ?issuer=…&client_id=… übernehmen. Der Issuer wird wie im Formular über das
+  // Discovery-Dokument geprüft; schlägt das fehl, landen die Werte vorbefüllt
+  // samt Fehlermeldung im Setup-Formular statt ungeprüft gespeichert zu werden.
+  async function applyUrlConfig() {
+    const fromUrl = readConfigFromUrl();
+    if (!fromUrl) return;
+    stripConfigFromUrl();
+    const clientId = fromUrl.clientId || $settings.clientId;
+    if (!fromUrl.issuer) {
+      settings.update((s) => ({ ...s, clientId }));
+      return;
+    }
+    try {
+      const { issuer } = await resolveIssuer(fromUrl.issuer);
+      settings.update((s) => ({ ...s, issuer, clientId }));
+    } catch (e) {
+      prefill = { issuer: fromUrl.issuer, clientId, error: e instanceof Error ? e.message : String(e) };
+    }
+  }
 
   onMount(async () => {
+    await applyUrlConfig();
+    if (prefill) {
+      view = 'setup';
+      return;
+    }
+
     // Ohne Provider-Konfiguration kann kein UserManager gebaut werden (kein
     // sinnvoller Default mehr — die App kennt keinen Provider von sich aus).
     if (!isConfigured($settings)) {
@@ -43,6 +70,7 @@
   });
 
   function onSetupSaved() {
+    prefill = null;
     view = 'login';
   }
 
@@ -72,7 +100,7 @@
         <h5 class="fw-bold mt-2 mb-0">OIDC Debug</h5>
         <p class="text-muted small">Zuerst den OIDC-Provider konfigurieren</p>
       </div>
-      <SettingsView embedded={true} onSaved={onSetupSaved} />
+      <SettingsView embedded={true} {prefill} onSaved={onSetupSaved} />
     </div>
   </div>
 {:else if view === 'login'}
