@@ -54,7 +54,7 @@ für autorisierte Backend-Zugriffe bleibt serverseitige Tokenprüfung Pflicht.
 ## Architektur
 
 ```
-frontend/   Svelte 4 + Vite + Bootstrap, oidc-client-ts, jose
+frontend/   Svelte 5 + Vite + Bootstrap, oidc-client-ts, jose
 ```
 
 Kein Server-Anteil, keine Build-Zeit-Konfiguration. Alle drei "Sichten" auf
